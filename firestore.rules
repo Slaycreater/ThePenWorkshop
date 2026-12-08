@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isHost() {
+      return signedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email == 'REPLACE_WITH_HOST_EMAIL';
+    }
+    match /orders/{orderId} {
+      // Host can read every order; each anonymous customer session can read only its own.
+      allow get, list: if signedIn()
+        && (isHost() || resource.data.ownerUid == request.auth.uid);
+      // Customers may create only their own Pending orders with approved fields.
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.keys().hasOnly([
+          'id', 'ownerUid', 'customerName', 'customerEmail', 'phone',
+          'pen', 'issue', 'notes', 'status', 'createdAt', 'updatedAt'
+        ]);
+      // Only the configured host can update or delete orders.
+      allow update, delete: if isHost();
+    }
+  }
+}

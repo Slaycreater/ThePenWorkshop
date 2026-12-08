@@ -1,0 +1,9 @@
+{
+  "name": "RepairHub V2 - The Pen Workshop",
+  "short_name": "RepairHub",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#172554",
+  "description": "Private real-time fountain pen repair order portal"
+}
